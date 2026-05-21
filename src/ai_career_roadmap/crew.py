@@ -1,63 +1,85 @@
 from crewai import Agent, Crew, Process, Task
 from crewai.project import CrewBase, agent, crew, task
-from crewai.agents.agent_builder.base_agent import BaseAgent
-# If you want to run a snippet of code before or after the crew starts,
-# you can use the @before_kickoff and @after_kickoff decorators
-# https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
 
 @CrewBase
 class AiCareerRoadmap():
-    """AiCareerRoadmap crew"""
+    """AI Career Roadmap Crew"""
 
-    agents: list[BaseAgent]
-    tasks: list[Task]
+    agents_config = 'config/agents.yaml'
+    tasks_config = 'config/tasks.yaml'
 
-    # Learn more about YAML configuration files here:
-    # Agents: https://docs.crewai.com/concepts/agents#yaml-configuration-recommended
-    # Tasks: https://docs.crewai.com/concepts/tasks#yaml-configuration-recommended
-    
-    # If you would like to add tools to your agents, you can learn more about it here:
-    # https://docs.crewai.com/concepts/agents#agent-tools
     @agent
-    def researcher(self) -> Agent:
+    def market_skill_validator(self) -> Agent:
         return Agent(
-            config=self.agents_config['researcher'], # type: ignore[index]
+            config=self.agents_config['market_skill_validator'],
             verbose=True
         )
 
     @agent
-    def reporting_analyst(self) -> Agent:
+    def skill_gap_analyzer(self) -> Agent:
         return Agent(
-            config=self.agents_config['reporting_analyst'], # type: ignore[index]
+            config=self.agents_config['skill_gap_analyzer'],
             verbose=True
         )
 
-    # To learn more about structured task outputs,
-    # task dependencies, and task callbacks, check out the documentation:
-    # https://docs.crewai.com/concepts/tasks#overview-of-a-task
-    @task
-    def research_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['research_task'], # type: ignore[index]
+    @agent
+    def roadmap_planner(self) -> Agent:
+        return Agent(
+            config=self.agents_config['roadmap_planner'],
+            verbose=True
+        )
+
+    @agent
+    def resource_hunter(self) -> Agent:
+        return Agent(
+            config=self.agents_config['resource_hunter'],
+            verbose=True
+        )
+
+    @agent
+    def quiz_master(self) -> Agent:
+        return Agent(
+            config=self.agents_config['quiz_master'],
+            verbose=True
         )
 
     @task
-    def reporting_task(self) -> Task:
+    def validate_market_skills_task(self) -> Task:
         return Task(
-            config=self.tasks_config['reporting_task'], # type: ignore[index]
-            output_file='report.md'
+            config=self.tasks_config['validate_market_skills_task'],
+        )
+
+    @task
+    def analyze_skill_gap_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['analyze_skill_gap_task'],
+        )
+
+    @task
+    def create_roadmap_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['create_roadmap_task'],
+        )
+
+    @task
+    def find_resources_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['find_resources_task'],
+        )
+
+    @task
+    def generate_quizzes_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['generate_quizzes_task'],
+            output_file='roadmap_output.md'
         )
 
     @crew
     def crew(self) -> Crew:
-        """Creates the AiCareerRoadmap crew"""
-        # To learn how to add knowledge sources to your crew, check out the documentation:
-        # https://docs.crewai.com/concepts/knowledge#what-is-knowledge
-
+        """Creates the AI Career Roadmap Crew"""
         return Crew(
-            agents=self.agents, # Automatically created by the @agent decorator
-            tasks=self.tasks, # Automatically created by the @task decorator
+            agents=self.agents,
+            tasks=self.tasks,
             process=Process.sequential,
-            verbose=True,
-            # process=Process.hierarchical, # In case you wanna use that instead https://docs.crewai.com/how-to/Hierarchical/
+            verbose=True
         )

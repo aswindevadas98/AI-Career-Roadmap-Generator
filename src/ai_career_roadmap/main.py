@@ -1,94 +1,70 @@
 #!/usr/bin/env python
-import sys
+import os
 import warnings
 
-from datetime import datetime
-
 from ai_career_roadmap.crew import AiCareerRoadmap
+from ai_career_roadmap.roadmap_engine import generate_plan
 
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
-# This main file is intended to be a way for you to run your
-# crew locally, so refrain from adding unnecessary logic into this file.
-# Replace with inputs you want to test with, it will automatically
-# interpolate any tasks and agents information
 
-def run():
+def run(job_role: str, current_skills: str, timeline: str, use_crewai: bool = False) -> str:
     """
-    Run the crew.
-    """
-    inputs = {
-        'topic': 'AI LLMs',
-        'current_year': str(datetime.now().year)
-    }
+    Generate a career roadmap and return it as Markdown.
 
-    try:
-        AiCareerRoadmap().crew().kickoff(inputs=inputs)
-    except Exception as e:
-        raise Exception(f"An error occurred while running the crew: {e}")
-
-
-def train():
-    """
-    Train the crew for a given number of iterations.
+    The local engine is the default so the project works without paid API
+    access. Enable use_crewai=True to let the CrewAI agents refine the plan
+    when OPENAI_API_KEY is available.
     """
     inputs = {
-        "topic": "AI LLMs",
-        'current_year': str(datetime.now().year)
-    }
-    try:
-        AiCareerRoadmap().crew().train(n_iterations=int(sys.argv[1]), filename=sys.argv[2], inputs=inputs)
-
-    except Exception as e:
-        raise Exception(f"An error occurred while training the crew: {e}")
-
-def replay():
-    """
-    Replay the crew execution from a specific task.
-    """
-    try:
-        AiCareerRoadmap().crew().replay(task_id=sys.argv[1])
-
-    except Exception as e:
-        raise Exception(f"An error occurred while replaying the crew: {e}")
-
-def test():
-    """
-    Test the crew execution and returns the results.
-    """
-    inputs = {
-        "topic": "AI LLMs",
-        "current_year": str(datetime.now().year)
+        "job_role": job_role,
+        "current_skills": current_skills,
+        "timeline": timeline,
     }
 
-    try:
-        AiCareerRoadmap().crew().test(n_iterations=int(sys.argv[1]), eval_llm=sys.argv[2], inputs=inputs)
+    local_plan = generate_plan(job_role, current_skills, timeline)
 
-    except Exception as e:
-        raise Exception(f"An error occurred while testing the crew: {e}")
-
-def run_with_trigger():
-    """
-    Run the crew with trigger payload.
-    """
-    import json
-
-    if len(sys.argv) < 2:
-        raise Exception("No trigger payload provided. Please provide JSON payload as argument.")
-
-    try:
-        trigger_payload = json.loads(sys.argv[1])
-    except json.JSONDecodeError:
-        raise Exception("Invalid JSON payload provided as argument")
-
-    inputs = {
-        "crewai_trigger_payload": trigger_payload,
-        "topic": "",
-        "current_year": ""
-    }
+    if not use_crewai or not os.getenv("OPENAI_API_KEY"):
+        return local_plan["markdown"]
 
     try:
         result = AiCareerRoadmap().crew().kickoff(inputs=inputs)
-        return result
-    except Exception as e:
-        raise Exception(f"An error occurred while running the crew with trigger: {e}")
+        return str(result)
+    except Exception as error:
+        return (
+            f"{local_plan['markdown']}\n\n"
+            "## CrewAI Note\n"
+            f"- CrewAI refinement failed, so the local roadmap was used. Error: {error}"
+        )
+
+
+def run_structured(job_role: str, current_skills: str, timeline: str) -> dict:
+    """Generate a structured roadmap for the Streamlit dashboard."""
+    return generate_plan(job_role, current_skills, timeline)
+
+
+def train():
+    raise NotImplementedError("Training is not configured for this project.")
+
+
+def replay():
+    raise NotImplementedError("Replay is not configured for this project.")
+
+
+def test():
+    raise NotImplementedError("CrewAI test mode is not configured for this project.")
+
+
+def run_with_trigger():
+    return run(
+        job_role="Data Scientist",
+        current_skills="Python basics, Excel, basic SQL",
+        timeline="6 months",
+    )
+
+
+if __name__ == "__main__":
+    print("Starting AI Career Roadmap test run...")
+    demo = run_with_trigger()
+    print("\n\nFinal Result:\n")
+    print(demo)

@@ -5,7 +5,8 @@ description = "AI_CAREER_ROADMAP using crewAI"
 authors = [{ name = "Your Name", email = "you@example.com" }]
 requires-python = ">=3.10,<3.14"
 dependencies = [
-    "crewai[tools]==1.14.4"
+    "crewai[tools]==1.14.4",
+    "streamlit>=1.57.0",
 ]
 
 [project.scripts]

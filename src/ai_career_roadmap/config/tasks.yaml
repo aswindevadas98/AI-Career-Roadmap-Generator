@@ -1,17 +1,75 @@
-research_task:
+validate_market_skills_task:
   description: >
-    Conduct a thorough research about {topic}
-    Make sure you find any interesting and relevant information given
-    the current year is {current_year}.
+    Research and list the top 10 skills that the job market currently requires
+    for the role: {job_role} in 2026.
+    Focus on technical skills, tools, and technologies that are most in demand.
   expected_output: >
-    A list with 10 bullet points of the most relevant information about {topic}
-  agent: researcher
+    A numbered list of the top 10 skills required for {job_role} in the current job market.
+    Example:
+    1. Python
+    2. SQL
+    3. Machine Learning
+    4. Statistics
+    5. Pandas
+  agent: market_skill_validator
 
-reporting_task:
+analyze_skill_gap_task:
   description: >
-    Review the context you got and expand each topic into a full section for a report.
-    Make sure the report is detailed and contains any and all relevant information.
+    Compare the user's current skills: {current_skills}
+    against the market required skills for {job_role}.
+    Identify which skills the user already has and which are missing.
+    Give a readiness score out of 100.
+    Tag each missing skill as High Priority, Medium Priority, or Low Priority.
   expected_output: >
-    A fully fledged report with the main topics, each with a full section of information.
-    Formatted as markdown without '```'
-  agent: reporting_analyst
+    A report with four clear sections:
+    1. Skills the user already has
+    2. Missing skills with priority tags (High, Medium, Low)
+    3. Readiness Score: XX out of 100
+    4. A one line summary of what the user needs to focus on most
+  agent: skill_gap_analyzer
+
+create_roadmap_task:
+  description: >
+    Create a week-by-week learning roadmap for the missing skills.
+    The user has {timeline} to achieve their goal of becoming a {job_role}.
+    Focus on High Priority skills first, then Medium, then Low.
+    Each week should have only 1 to 2 skills to keep it manageable.
+  expected_output: >
+    A clean week-by-week roadmap. Example format:
+    Week 1: Learn Python Basics
+    Week 2: Learn SQL Fundamentals
+    Week 3: Learn Pandas and Data Manipulation
+    Week 4: Introduction to Statistics
+    Continue until the timeline is complete.
+  agent: roadmap_planner
+
+find_resources_task:
+  description: >
+    For each skill in the week-by-week roadmap, suggest one completely free
+    learning resource. The resource must be available online at no cost.
+    Prefer YouTube tutorials, freeCodeCamp, Coursera free audit, or official docs.
+  expected_output: >
+    A list matching each skill to one free resource. Example:
+    - Python Basics: freeCodeCamp Python Full Course for Beginners (YouTube)
+    - SQL: freeCodeCamp SQL Tutorial for Beginners (YouTube)
+    - Pandas: Corey Schafer Pandas Tutorial Series (YouTube)
+    - Statistics: StatQuest with Josh Starmer (YouTube)
+  agent: resource_hunter
+
+generate_quizzes_task:
+  description: >
+    Create a final personalized roadmap package for {job_role}. Include the market
+    skill analysis, missing skill analysis, weekly learning plan for {timeline},
+    free resources, and one short quiz after each weekly task. Each quiz should
+    have 3 multiple-choice questions with the correct answer clearly marked.
+    End with instructions for tracking completed skills and calculating the
+    overall completion percentage.
+  expected_output: >
+    A polished Markdown report with these sections:
+    1. Personalized Career Roadmap
+    2. Missing Skill Analysis
+    3. Weekly Learning Plan
+    4. Free Learning Resources
+    5. AI-Generated Quizzes
+    6. Progress Tracking Instructions
+  agent: quiz_master
