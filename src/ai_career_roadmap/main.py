@@ -1,45 +1,37 @@
 #!/usr/bin/env python
-import os
 import warnings
 
-from ai_career_roadmap.crew import AiCareerRoadmap
+from ai_career_roadmap.ai_generator import generate_ai_plan
 from ai_career_roadmap.roadmap_engine import generate_plan
 
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
 
-def run(job_role: str, current_skills: str, timeline: str, use_crewai: bool = False) -> str:
+def run(job_role: str, current_skills: str, timeline: str, use_crewai: bool = True) -> str:
     """
     Generate a career roadmap and return it as Markdown.
 
-    The local engine is the default so the project works without paid API
-    access. Enable use_crewai=True to let the CrewAI agents refine the plan
-    when OPENAI_API_KEY is available.
+    The AI generator is the default. The local engine remains available as an
+    offline fallback for tests and demos when CrewAI cannot be used.
     """
-    inputs = {
-        "job_role": job_role,
-        "current_skills": current_skills,
-        "timeline": timeline,
-    }
+    if use_crewai:
+        try:
+            return generate_ai_plan(job_role, current_skills, timeline)["markdown"]
+        except Exception as error:
+            local_plan = generate_plan(job_role, current_skills, timeline)
+            return (
+                f"{local_plan['markdown']}\n\n"
+                "## AI Generation Note\n"
+                f"- AI generation failed, so the offline fallback was used. Error: {error}"
+            )
 
-    local_plan = generate_plan(job_role, current_skills, timeline)
-
-    if not use_crewai or not os.getenv("OPENAI_API_KEY"):
-        return local_plan["markdown"]
-
-    try:
-        result = AiCareerRoadmap().crew().kickoff(inputs=inputs)
-        return str(result)
-    except Exception as error:
-        return (
-            f"{local_plan['markdown']}\n\n"
-            "## CrewAI Note\n"
-            f"- CrewAI refinement failed, so the local roadmap was used. Error: {error}"
-        )
+    return generate_plan(job_role, current_skills, timeline)["markdown"]
 
 
-def run_structured(job_role: str, current_skills: str, timeline: str) -> dict:
+def run_structured(job_role: str, current_skills: str, timeline: str, use_ai: bool = True) -> dict:
     """Generate a structured roadmap for the Streamlit dashboard."""
+    if use_ai:
+        return generate_ai_plan(job_role, current_skills, timeline)
     return generate_plan(job_role, current_skills, timeline)
 
 

@@ -728,12 +728,16 @@ if submitted:
     if not career_target.strip() or not current_skills.strip():
         st.warning("Please enter both a career target and your current skills.")
     else:
-        with st.spinner("Building your personalized roadmap..."):
-            st.session_state.plan = run_structured(career_target, current_skills, timeline)
-            st.session_state.completed_tasks = set()
-            st.session_state.completed_resources = set()
-            st.session_state.quiz_scores = {}
-        st.success("Roadmap generated.")
+        try:
+            with st.spinner("Asking AI to brainstorm your personalized roadmap..."):
+                st.session_state.plan = run_structured(career_target, current_skills, timeline, use_ai=True)
+                st.session_state.completed_tasks = set()
+                st.session_state.completed_resources = set()
+                st.session_state.quiz_scores = {}
+            st.success("AI-generated roadmap ready.")
+        except Exception as error:
+            st.session_state.plan = None
+            st.error(f"AI generation failed: {error}")
 
 if not st.session_state.plan:
     st.markdown(
